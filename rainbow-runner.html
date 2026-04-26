@@ -14,7 +14,7 @@
         body {
             font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
             overflow: hidden;
-            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
         }
         
         #gameCanvas {
@@ -43,122 +43,247 @@
             flex-direction: column;
             justify-content: center;
             align-items: center;
-            background: rgba(0, 0, 0, 0.7);
-            backdrop-filter: blur(10px);
+            background: linear-gradient(135deg, rgba(0,0,0,0.85) 0%, rgba(20,20,40,0.9) 100%);
+            backdrop-filter: blur(15px);
             pointer-events: auto;
+        }
+        
+        .menu-screen::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: 
+                radial-gradient(circle at 20% 50%, rgba(255,0,128,0.1) 0%, transparent 50%),
+                radial-gradient(circle at 80% 50%, rgba(0,255,255,0.1) 0%, transparent 50%);
+            animation: bgPulse 4s ease-in-out infinite;
+            pointer-events: none;
+        }
+        
+        @keyframes bgPulse {
+            0%, 100% { opacity: 0.5; }
+            50% { opacity: 1; }
         }
         
         .hidden {
             display: none !important;
         }
         
+        .title-container {
+            position: relative;
+            margin-bottom: 0.5rem;
+        }
+        
         .game-title {
-            font-size: 5rem;
-            font-weight: bold;
-            background: linear-gradient(90deg, #ff0080, #ff8c00, #40e0d0, #8a2be2, #ff0080);
+            font-size: 5.5rem;
+            font-weight: 900;
+            background: linear-gradient(90deg, 
+                #ff0080, #ff4040, #ff8000, #ffc000, #80ff00, 
+                #00ff80, #00ffff, #0080ff, #8000ff, #ff00ff, #ff0080);
             background-size: 400% 400%;
             -webkit-background-clip: text;
             -webkit-text-fill-color: transparent;
             background-clip: text;
-            animation: rainbow 3s ease infinite;
-            text-shadow: 0 0 30px rgba(255, 255, 255, 0.3);
-            margin-bottom: 1rem;
+            animation: rainbow 3s linear infinite;
+            filter: drop-shadow(0 0 30px rgba(255,255,255,0.3));
+            letter-spacing: 3px;
+            position: relative;
+            z-index: 1;
+        }
+        
+        .game-title::after {
+            content: '彩虹狂飙';
+            position: absolute;
+            top: 0;
+            left: 0;
+            background: linear-gradient(90deg, 
+                #ff0080, #ff4040, #ff8000, #ffc000, #80ff00, 
+                #00ff80, #00ffff, #0080ff, #8000ff, #ff00ff, #ff0080);
+            background-size: 400% 400%;
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            animation: rainbow 3s linear infinite;
+            filter: blur(8px);
+            z-index: -1;
+            opacity: 0.6;
         }
         
         .game-subtitle {
-            font-size: 1.5rem;
+            font-size: 1.8rem;
             color: #fff;
             margin-bottom: 3rem;
-            opacity: 0.8;
+            opacity: 0.9;
+            font-weight: 300;
+            letter-spacing: 8px;
+            text-transform: uppercase;
         }
         
         @keyframes rainbow {
             0% { background-position: 0% 50%; }
-            50% { background-position: 100% 50%; }
-            100% { background-position: 0% 50%; }
+            100% { background-position: 400% 50%; }
         }
         
         .mode-selection {
             display: grid;
             grid-template-columns: repeat(2, 1fr);
-            gap: 1.5rem;
-            margin-bottom: 2rem;
+            gap: 1.8rem;
+            margin-bottom: 2.5rem;
         }
         
         .mode-btn {
-            padding: 1.5rem 2.5rem;
-            font-size: 1.2rem;
-            font-weight: bold;
+            padding: 1.8rem 3rem;
+            font-size: 1.3rem;
+            font-weight: 800;
             border: none;
-            border-radius: 15px;
+            border-radius: 20px;
             cursor: pointer;
-            transition: all 0.3s ease;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
             color: white;
             text-transform: uppercase;
-            letter-spacing: 1px;
-            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.3);
+            letter-spacing: 2px;
+            position: relative;
+            overflow: hidden;
+            border: 2px solid transparent;
+        }
+        
+        .mode-btn::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.3), transparent);
+            transition: left 0.5s;
+        }
+        
+        .mode-btn:hover::before {
+            left: 100%;
         }
         
         .mode-btn:hover {
-            transform: translateY(-5px) scale(1.05);
-            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.4);
+            transform: translateY(-8px) scale(1.05);
+            box-shadow: 0 20px 40px rgba(0,0,0,0.4);
+            border-color: rgba(255,255,255,0.5);
         }
         
-        .mode-btn.classic { background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); }
-        .mode-btn.timer { background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%); }
-        .mode-btn.endless { background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%); }
-        .mode-btn.challenge { background: linear-gradient(135deg, #fa709a 0%, #fee140 100%); }
+        .mode-btn:active {
+            transform: translateY(-2px) scale(1.02);
+        }
+        
+        .mode-btn.classic { 
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            box-shadow: 0 8px 25px rgba(102,126,234,0.4);
+        }
+        .mode-btn.timer { 
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            box-shadow: 0 8px 25px rgba(245,87,108,0.4);
+        }
+        .mode-btn.endless { 
+            background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+            box-shadow: 0 8px 25px rgba(79,172,254,0.4);
+        }
+        .mode-btn.challenge { 
+            background: linear-gradient(135deg, #fa709a 0%, #fee140 100%);
+            box-shadow: 0 8px 25px rgba(250,112,154,0.4);
+        }
+        
+        .mode-btn small {
+            display: block;
+            font-size: 0.85rem;
+            font-weight: 400;
+            opacity: 0.85;
+            margin-top: 0.5rem;
+            letter-spacing: 1px;
+        }
         
         .controls-info {
             color: #fff;
             text-align: center;
             margin-top: 2rem;
-            padding: 1rem;
-            background: rgba(255, 255, 255, 0.1);
-            border-radius: 10px;
-            max-width: 500px;
+            padding: 1.5rem 2.5rem;
+            background: rgba(255,255,255,0.08);
+            border-radius: 15px;
+            max-width: 550px;
+            border: 1px solid rgba(255,255,255,0.1);
+            backdrop-filter: blur(10px);
         }
         
         .controls-info h3 {
-            margin-bottom: 1rem;
+            margin-bottom: 1.2rem;
             color: #ffd700;
+            font-size: 1.3rem;
+            letter-spacing: 2px;
+            text-transform: uppercase;
         }
         
         .controls-info p {
-            margin: 0.5rem 0;
-            opacity: 0.9;
+            margin: 0.6rem 0;
+            opacity: 0.95;
+            font-size: 1.05rem;
+        }
+        
+        .controls-info p::before {
+            content: '🎮 ';
+            margin-right: 5px;
         }
         
         .hud {
             position: absolute;
-            top: 20px;
-            left: 20px;
-            right: 20px;
+            top: 25px;
+            left: 25px;
+            right: 25px;
             display: flex;
             justify-content: space-between;
             color: white;
-            font-size: 1.2rem;
-            font-weight: bold;
-            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.5);
+            font-size: 1.4rem;
+            font-weight: 700;
+            text-shadow: 2px 2px 8px rgba(0,0,0,0.8);
         }
         
         .hud-item {
-            background: rgba(0, 0, 0, 0.5);
-            padding: 10px 20px;
-            border-radius: 10px;
-            backdrop-filter: blur(5px);
+            background: linear-gradient(135deg, rgba(0,0,0,0.7) 0%, rgba(20,20,40,0.8) 100%);
+            padding: 12px 24px;
+            border-radius: 12px;
+            backdrop-filter: blur(10px);
+            border: 2px solid rgba(255,255,255,0.1);
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .hud-item::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 3px;
+            background: linear-gradient(90deg, #ff0080, #00ffff, #ff0080);
+            background-size: 200% 100%;
+            animation: borderGlow 2s linear infinite;
+        }
+        
+        @keyframes borderGlow {
+            0% { background-position: 0% 50%; }
+            100% { background-position: 200% 50%; }
         }
         
         .score-display {
             color: #ffd700;
+            text-shadow: 0 0 20px rgba(255,215,0,0.5);
         }
         
         .time-display {
             color: #00ff88;
+            text-shadow: 0 0 20px rgba(0,255,136,0.5);
         }
         
         .speed-display {
             color: #ff6600;
+            text-shadow: 0 0 20px rgba(255,102,0,0.5);
         }
         
         .game-over-screen {
@@ -171,55 +296,92 @@
             flex-direction: column;
             justify-content: center;
             align-items: center;
-            background: rgba(0, 0, 0, 0.8);
-            backdrop-filter: blur(10px);
+            background: linear-gradient(135deg, rgba(0,0,0,0.9) 0%, rgba(30,10,50,0.95) 100%);
+            backdrop-filter: blur(20px);
             pointer-events: auto;
         }
         
         .game-over-title {
-            font-size: 4rem;
-            font-weight: bold;
-            color: #ff4444;
-            margin-bottom: 1rem;
-            text-shadow: 0 0 20px rgba(255, 68, 68, 0.5);
+            font-size: 4.5rem;
+            font-weight: 900;
+            margin-bottom: 1.5rem;
+            background: linear-gradient(90deg, #ff4444, #ff8844, #ff4444);
+            background-size: 200% 100%;
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            animation: rainbow 2s linear infinite;
+            filter: drop-shadow(0 0 30px rgba(255,68,68,0.6));
+            letter-spacing: 5px;
         }
         
         .game-over-stats {
-            color: white;
-            font-size: 1.5rem;
-            margin-bottom: 2rem;
-            text-align: center;
+            background: rgba(255,255,255,0.05);
+            padding: 2rem 3rem;
+            border-radius: 20px;
+            border: 1px solid rgba(255,255,255,0.1);
+            margin-bottom: 2.5rem;
         }
         
         .game-over-stats p {
-            margin: 0.5rem 0;
+            margin: 1rem 0;
+            font-size: 1.6rem;
+            font-weight: 600;
+            color: #fff;
+        }
+        
+        .game-over-stats p span {
+            color: #ffd700;
+            font-weight: 800;
+            font-size: 1.8rem;
+            text-shadow: 0 0 15px rgba(255,215,0,0.5);
         }
         
         .action-btn {
-            padding: 1rem 2.5rem;
-            font-size: 1.2rem;
-            font-weight: bold;
+            padding: 1.2rem 3.5rem;
+            font-size: 1.3rem;
+            font-weight: 800;
             border: none;
-            border-radius: 10px;
+            border-radius: 15px;
             cursor: pointer;
-            transition: all 0.3s ease;
-            margin: 0.5rem;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            margin: 0.8rem;
             text-transform: uppercase;
-            letter-spacing: 1px;
+            letter-spacing: 2px;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .action-btn::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.3), transparent);
+            transition: left 0.5s;
+        }
+        
+        .action-btn:hover::before {
+            left: 100%;
         }
         
         .action-btn:hover {
-            transform: translateY(-3px);
+            transform: translateY(-5px);
+            box-shadow: 0 15px 35px rgba(0,0,0,0.4);
         }
         
         .restart-btn {
             background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
             color: white;
+            box-shadow: 0 8px 25px rgba(102,126,234,0.4);
         }
         
         .menu-btn {
             background: linear-gradient(135deg, #434343 0%, #000000 100%);
             color: white;
+            border: 2px solid rgba(255,255,255,0.2);
         }
         
         .pause-overlay {
@@ -227,63 +389,99 @@
             top: 50%;
             left: 50%;
             transform: translate(-50%, -50%);
-            background: rgba(0, 0, 0, 0.8);
-            padding: 3rem;
-            border-radius: 20px;
+            background: linear-gradient(135deg, rgba(0,0,0,0.9) 0%, rgba(30,30,60,0.95) 100%);
+            padding: 4rem 5rem;
+            border-radius: 25px;
             text-align: center;
             pointer-events: auto;
+            border: 2px solid rgba(255,255,255,0.1);
+            box-shadow: 0 25px 50px rgba(0,0,0,0.5);
         }
         
         .pause-title {
-            font-size: 3rem;
+            font-size: 3.5rem;
             color: #fff;
-            margin-bottom: 2rem;
+            margin-bottom: 2.5rem;
+            font-weight: 800;
+            letter-spacing: 5px;
+            text-shadow: 0 0 30px rgba(255,255,255,0.3);
         }
         
         .mobile-controls {
             position: absolute;
-            bottom: 20px;
+            bottom: 30px;
             left: 0;
             right: 0;
             display: none;
             justify-content: space-around;
             pointer-events: auto;
+            padding: 0 20px;
         }
         
         .mobile-btn {
-            width: 80px;
-            height: 80px;
+            width: 90px;
+            height: 90px;
             border-radius: 50%;
-            border: none;
-            background: rgba(255, 255, 255, 0.2);
+            border: 3px solid rgba(255,255,255,0.3);
+            background: linear-gradient(135deg, rgba(255,255,255,0.15) 0%, rgba(255,255,255,0.05) 100%);
             color: white;
-            font-size: 2rem;
+            font-size: 2.5rem;
             font-weight: bold;
             cursor: pointer;
             display: flex;
             justify-content: center;
             align-items: center;
-            backdrop-filter: blur(5px);
+            backdrop-filter: blur(10px);
             transition: all 0.2s;
+            box-shadow: 0 8px 25px rgba(0,0,0,0.3);
         }
         
         .mobile-btn:active {
-            background: rgba(255, 255, 255, 0.4);
-            transform: scale(0.95);
+            background: linear-gradient(135deg, rgba(255,255,255,0.3) 0%, rgba(255,255,255,0.15) 100%);
+            transform: scale(0.92);
+            box-shadow: 0 4px 15px rgba(0,0,0,0.3);
+            border-color: rgba(255,255,255,0.5);
         }
         
         @media (max-width: 768px) {
             .game-title {
-                font-size: 3rem;
+                font-size: 3.5rem;
+                letter-spacing: 1px;
+            }
+            
+            .game-subtitle {
+                font-size: 1.2rem;
+                letter-spacing: 4px;
             }
             
             .mode-selection {
                 grid-template-columns: 1fr;
-                gap: 1rem;
+                gap: 1.2rem;
+            }
+            
+            .mode-btn {
+                padding: 1.4rem 2rem;
+                font-size: 1.1rem;
+            }
+            
+            .hud {
+                top: 15px;
+                left: 15px;
+                right: 15px;
+                font-size: 1rem;
+            }
+            
+            .hud-item {
+                padding: 8px 15px;
             }
             
             .mobile-controls {
                 display: flex;
+            }
+            
+            .controls-info {
+                padding: 1rem 1.5rem;
+                margin: 0 15px;
             }
         }
     </style>
@@ -457,81 +655,237 @@
         function createPlayer() {
             const playerGroup = new THREE.Group();
             
-            // 身体主体 - 使用圆柱体和球体组合替代CapsuleGeometry
-            const bodyGeometry = new THREE.CylinderGeometry(0.4, 0.4, 1.2, 16);
+            // 主体材质 - 鲜艳的粉色/紫色渐变风格
             const bodyMaterial = new THREE.MeshPhongMaterial({ 
                 color: 0xff4488,
                 shininess: 100,
-                emissive: 0x220011
+                emissive: 0x330022,
+                specular: 0xffffff
             });
+            
+            const accentMaterial = new THREE.MeshPhongMaterial({
+                color: 0x00ffff,
+                shininess: 120,
+                emissive: 0x002233,
+                specular: 0xffffff
+            });
+            
+            const skinMaterial = new THREE.MeshPhongMaterial({ 
+                color: 0xffccaa,
+                shininess: 60,
+                specular: 0xffffff
+            });
+            
+            // 身体主体 - 流线型设计
+            const bodyGeometry = new THREE.CylinderGeometry(0.35, 0.45, 1.3, 16);
             const body = new THREE.Mesh(bodyGeometry, bodyMaterial);
-            body.position.y = 1.2;
+            body.position.y = 1.3;
             body.castShadow = true;
             playerGroup.add(body);
             
-            // 顶部球体
-            const topSphereGeometry = new THREE.SphereGeometry(0.4, 16, 16);
-            const topSphere = new THREE.Mesh(topSphereGeometry, bodyMaterial);
-            topSphere.position.y = 1.8;
-            topSphere.castShadow = true;
-            playerGroup.add(topSphere);
-            
-            // 底部球体
-            const bottomSphere = new THREE.Mesh(topSphereGeometry, bodyMaterial);
-            bottomSphere.position.y = 0.6;
-            bottomSphere.castShadow = true;
-            playerGroup.add(bottomSphere);
+            // 胸甲装饰
+            const chestGeometry = new THREE.SphereGeometry(0.42, 16, 16, 0, Math.PI * 2, 0, Math.PI / 2);
+            const chest = new THREE.Mesh(chestGeometry, accentMaterial);
+            chest.position.y = 1.7;
+            chest.rotation.x = Math.PI;
+            chest.castShadow = true;
+            playerGroup.add(chest);
             
             // 头部
-            const headGeometry = new THREE.SphereGeometry(0.35, 16, 16);
-            const headMaterial = new THREE.MeshPhongMaterial({ 
-                color: 0xffccaa,
-                shininess: 50
-            });
-            const head = new THREE.Mesh(headGeometry, headMaterial);
-            head.position.y = 2.4;
+            const headGeometry = new THREE.SphereGeometry(0.38, 20, 20);
+            const head = new THREE.Mesh(headGeometry, skinMaterial);
+            head.position.y = 2.5;
             head.castShadow = true;
             playerGroup.add(head);
             
-            // 眼睛
-            const eyeGeometry = new THREE.SphereGeometry(0.08, 8, 8);
-            const eyeMaterial = new THREE.MeshPhongMaterial({ color: 0x000000 });
+            // 头盔
+            const helmetGeometry = new THREE.SphereGeometry(0.42, 20, 20, 0, Math.PI * 2, 0, Math.PI / 2);
+            const helmetMaterial = new THREE.MeshPhongMaterial({
+                color: 0xff4488,
+                shininess: 150,
+                emissive: 0x220011,
+                specular: 0xffffff
+            });
+            const helmet = new THREE.Mesh(helmetGeometry, helmetMaterial);
+            helmet.position.y = 2.5;
+            helmet.rotation.x = -Math.PI;
+            helmet.castShadow = true;
+            playerGroup.add(helmet);
+            
+            // 护目镜
+            const visorGeometry = new THREE.SphereGeometry(0.36, 16, 16, -0.3, 0.6, 0.2, 0.6);
+            const visorMaterial = new THREE.MeshPhongMaterial({
+                color: 0x00ccff,
+                transparent: true,
+                opacity: 0.7,
+                shininess: 150,
+                emissive: 0x002233,
+                specular: 0xffffff
+            });
+            const visor = new THREE.Mesh(visorGeometry, visorMaterial);
+            visor.position.y = 2.5;
+            visor.position.z = 0.15;
+            playerGroup.add(visor);
+            
+            // 眼睛（护目镜后的细节）
+            const eyeGeometry = new THREE.SphereGeometry(0.06, 8, 8);
+            const eyeMaterial = new THREE.MeshPhongMaterial({ color: 0x000033 });
             
             const leftEye = new THREE.Mesh(eyeGeometry, eyeMaterial);
-            leftEye.position.set(-0.12, 2.45, 0.25);
+            leftEye.position.set(-0.12, 2.52, 0.32);
             playerGroup.add(leftEye);
             
             const rightEye = new THREE.Mesh(eyeGeometry, eyeMaterial);
-            rightEye.position.set(0.12, 2.45, 0.25);
+            rightEye.position.set(0.12, 2.52, 0.32);
             playerGroup.add(rightEye);
             
-            // 发光光环
-            const ringGeometry = new THREE.TorusGeometry(0.8, 0.05, 8, 32);
-            const ringMaterial = new THREE.MeshBasicMaterial({ 
-                color: 0xff00ff,
+            // 手臂
+            const armGeometry = new THREE.CylinderGeometry(0.08, 0.1, 0.6, 12);
+            
+            // 左臂
+            const leftArm = new THREE.Mesh(armGeometry, bodyMaterial);
+            leftArm.position.set(-0.5, 1.5, 0);
+            leftArm.rotation.z = 0.3;
+            leftArm.castShadow = true;
+            playerGroup.add(leftArm);
+            
+            // 右臂
+            const rightArm = new THREE.Mesh(armGeometry, bodyMaterial);
+            rightArm.position.set(0.5, 1.5, 0);
+            rightArm.rotation.z = -0.3;
+            rightArm.castShadow = true;
+            playerGroup.add(rightArm);
+            
+            // 手套
+            const gloveGeometry = new THREE.SphereGeometry(0.12, 12, 12);
+            const gloveMaterial = new THREE.MeshPhongMaterial({
+                color: 0x00ffff,
+                shininess: 100,
+                emissive: 0x002233
+            });
+            
+            const leftGlove = new THREE.Mesh(gloveGeometry, gloveMaterial);
+            leftGlove.position.set(-0.55, 1.15, 0);
+            playerGroup.add(leftGlove);
+            
+            const rightGlove = new THREE.Mesh(gloveGeometry, gloveMaterial);
+            rightGlove.position.set(0.55, 1.15, 0);
+            playerGroup.add(rightGlove);
+            
+            // 腿部
+            const legGeometry = new THREE.CylinderGeometry(0.12, 0.1, 0.5, 12);
+            
+            // 左腿
+            const leftLeg = new THREE.Mesh(legGeometry, bodyMaterial);
+            leftLeg.position.set(-0.18, 0.25, 0);
+            leftLeg.castShadow = true;
+            playerGroup.add(leftLeg);
+            
+            // 右腿
+            const rightLeg = new THREE.Mesh(legGeometry, bodyMaterial);
+            rightLeg.position.set(0.18, 0.25, 0);
+            rightLeg.castShadow = true;
+            playerGroup.add(rightLeg);
+            
+            // 鞋子
+            const shoeGeometry = new THREE.BoxGeometry(0.2, 0.15, 0.35);
+            const shoeMaterial = new THREE.MeshPhongMaterial({
+                color: 0x333333,
+                shininess: 80,
+                specular: 0x666666
+            });
+            
+            const leftShoe = new THREE.Mesh(shoeGeometry, shoeMaterial);
+            leftShoe.position.set(-0.18, 0.075, 0.05);
+            leftShoe.castShadow = true;
+            playerGroup.add(leftShoe);
+            
+            const rightShoe = new THREE.Mesh(shoeGeometry, shoeMaterial);
+            rightShoe.position.set(0.18, 0.075, 0.05);
+            rightShoe.castShadow = true;
+            playerGroup.add(rightShoe);
+            
+            // 发光光环系统 - 多层光环
+            const ringColors = [0xff00ff, 0x00ffff, 0xffff00];
+            for (let i = 0; i < 3; i++) {
+                const ringGeometry = new THREE.TorusGeometry(0.7 + i * 0.1, 0.03, 8, 32);
+                const ringMaterial = new THREE.MeshBasicMaterial({ 
+                    color: ringColors[i],
+                    transparent: true,
+                    opacity: 0.6 - i * 0.15
+                });
+                const ring = new THREE.Mesh(ringGeometry, ringMaterial);
+                ring.rotation.x = Math.PI / 2;
+                ring.position.y = 0.5;
+                ring.userData.ringIndex = i;
+                ring.userData.ringSpeed = 0.03 + i * 0.01;
+                playerGroup.add(ring);
+            }
+            
+            // 尾焰效果 - 多层次推进器火焰
+            const flameGroup = new THREE.Group();
+            
+            // 主火焰
+            const mainFlameGeometry = new THREE.ConeGeometry(0.25, 1.8, 12);
+            const mainFlameMaterial = new THREE.MeshBasicMaterial({ 
+                color: 0x00ffff,
                 transparent: true,
                 opacity: 0.8
             });
-            const ring = new THREE.Mesh(ringGeometry, ringMaterial);
-            ring.rotation.x = Math.PI / 2;
-            ring.position.y = 0.5;
-            playerGroup.add(ring);
+            const mainFlame = new THREE.Mesh(mainFlameGeometry, mainFlameMaterial);
+            mainFlame.rotation.x = Math.PI;
+            mainFlame.position.set(0, 0.4, 1.3);
+            flameGroup.add(mainFlame);
             
-            // 尾焰效果
-            const trailGeometry = new THREE.ConeGeometry(0.3, 1.5, 8);
-            const trailMaterial = new THREE.MeshBasicMaterial({ 
-                color: 0x00ffff,
+            // 内焰
+            const innerFlameGeometry = new THREE.ConeGeometry(0.15, 1.2, 12);
+            const innerFlameMaterial = new THREE.MeshBasicMaterial({ 
+                color: 0xffffff,
                 transparent: true,
-                opacity: 0.7
+                opacity: 0.9
             });
-            const trail = new THREE.Mesh(trailGeometry, trailMaterial);
-            trail.rotation.x = Math.PI;
-            trail.position.set(0, 0.5, 1.2);
-            playerGroup.add(trail);
+            const innerFlame = new THREE.Mesh(innerFlameGeometry, innerFlameMaterial);
+            innerFlame.rotation.x = Math.PI;
+            innerFlame.position.set(0, 0.4, 1.5);
+            flameGroup.add(innerFlame);
+            
+            // 侧焰
+            for (let i = 0; i < 4; i++) {
+                const angle = (i / 4) * Math.PI * 2;
+                const sideFlameGeometry = new THREE.ConeGeometry(0.08, 0.8, 8);
+                const sideFlameMaterial = new THREE.MeshBasicMaterial({ 
+                    color: 0xff8800,
+                    transparent: true,
+                    opacity: 0.7
+                });
+                const sideFlame = new THREE.Mesh(sideFlameGeometry, sideFlameMaterial);
+                sideFlame.position.set(
+                    Math.cos(angle) * 0.35,
+                    0.4,
+                    1.1 + Math.sin(angle) * 0.1
+                );
+                sideFlame.rotation.x = Math.PI * 0.85;
+                sideFlame.rotation.z = angle;
+                flameGroup.add(sideFlame);
+            }
+            
+            playerGroup.add(flameGroup);
+            
+            // 能量核心 - 胸口发光
+            const coreGeometry = new THREE.SphereGeometry(0.12, 12, 12);
+            const coreMaterial = new THREE.MeshBasicMaterial({
+                color: 0xffffff,
+                transparent: true,
+                opacity: 0.9
+            });
+            const core = new THREE.Mesh(coreGeometry, coreMaterial);
+            core.position.set(0, 1.6, 0.4);
+            playerGroup.add(core);
             
             playerGroup.position.set(0, 0, 5);
             scene.add(playerGroup);
             player = playerGroup;
+            player.userData.flameGroup = flameGroup;
         }
         
         function createTrack() {
@@ -676,67 +1030,314 @@
             switch(type) {
                 case 'box':
                     // 普通障碍物 - 需要跳跃或换道
-                    const boxGeometry = new THREE.BoxGeometry(3, 2, 3);
                     const boxMaterial = new THREE.MeshPhongMaterial({
                         color: 0xff4444,
-                        shininess: 50,
-                        emissive: 0x440000
+                        shininess: 100,
+                        emissive: 0x440000,
+                        specular: 0xffffff
                     });
+                    
+                    // 主体
+                    const boxGeometry = new THREE.BoxGeometry(2.8, 1.8, 2.8);
                     const box = new THREE.Mesh(boxGeometry, boxMaterial);
                     box.position.y = 1;
                     box.castShadow = true;
                     obstacleGroup.add(box);
                     
-                    // 添加发光边框
-                    const boxEdgeGeometry = new THREE.EdgesGeometry(boxGeometry);
-                    const boxEdgeMaterial = new THREE.LineBasicMaterial({ color: 0xffff00 });
-                    const boxEdges = new THREE.LineSegments(boxEdgeGeometry, boxEdgeMaterial);
-                    boxEdges.position.y = 1;
-                    obstacleGroup.add(boxEdges);
+                    // 顶部装饰
+                    const topCapGeometry = new THREE.CylinderGeometry(1.0, 1.2, 0.3, 8);
+                    const topCap = new THREE.Mesh(topCapGeometry, boxMaterial);
+                    topCap.position.y = 2.05;
+                    topCap.castShadow = true;
+                    obstacleGroup.add(topCap);
+                    
+                    // 发光边框
+                    const glowBoxGeometry = new THREE.BoxGeometry(3.2, 2.2, 3.2);
+                    const boxGlowMaterial = new THREE.MeshBasicMaterial({
+                        color: 0xff8888,
+                        transparent: true,
+                        opacity: 0.3
+                    });
+                    const glowBox = new THREE.Mesh(glowBoxGeometry, boxGlowMaterial);
+                    glowBox.position.y = 1;
+                    obstacleGroup.add(glowBox);
+                    
+                    // 顶部警示灯
+                    const warningLightGeometry = new THREE.SphereGeometry(0.25, 12, 12);
+                    const warningLightMaterial = new THREE.MeshBasicMaterial({
+                        color: 0xffff00,
+                        transparent: true,
+                        opacity: 0.9
+                    });
+                    const warningLight = new THREE.Mesh(warningLightGeometry, warningLightMaterial);
+                    warningLight.position.set(0, 2.5, 0);
+                    obstacleGroup.add(warningLight);
+                    
+                    // 侧面条纹装饰
+                    const stripeGeometry = new THREE.BoxGeometry(0.1, 1.6, 2.8);
+                    const stripeMaterial = new THREE.MeshPhongMaterial({
+                        color: 0xffff00,
+                        shininess: 100,
+                        emissive: 0x444400
+                    });
+                    
+                    const leftStripe = new THREE.Mesh(stripeGeometry, stripeMaterial);
+                    leftStripe.position.set(-1.45, 1, 0);
+                    obstacleGroup.add(leftStripe);
+                    
+                    const rightStripe = new THREE.Mesh(stripeGeometry, stripeMaterial);
+                    rightStripe.position.set(1.45, 1, 0);
+                    obstacleGroup.add(rightStripe);
+                    
+                    // 添加跳跃箭头提示
+                    const jumpArrowShape = new THREE.Shape();
+                    jumpArrowShape.moveTo(-0.5, 0);
+                    jumpArrowShape.lineTo(0, 0.8);
+                    jumpArrowShape.lineTo(0.5, 0);
+                    jumpArrowShape.lineTo(0.25, 0);
+                    jumpArrowShape.lineTo(0.25, -0.4);
+                    jumpArrowShape.lineTo(-0.25, -0.4);
+                    jumpArrowShape.lineTo(-0.25, 0);
+                    jumpArrowShape.lineTo(-0.5, 0);
+                    
+                    const jumpArrowGeometry = new THREE.ShapeGeometry(jumpArrowShape);
+                    const jumpArrowMaterial = new THREE.MeshBasicMaterial({
+                        color: 0xffff00,
+                        side: THREE.DoubleSide
+                    });
+                    
+                    const jumpArrow1 = new THREE.Mesh(jumpArrowGeometry, jumpArrowMaterial);
+                    jumpArrow1.position.set(0, 2.8, 0.9);
+                    jumpArrow1.rotation.x = -0.3;
+                    obstacleGroup.add(jumpArrow1);
+                    
+                    const jumpArrow2 = new THREE.Mesh(jumpArrowGeometry, jumpArrowMaterial);
+                    jumpArrow2.position.set(0, 2.8, -0.9);
+                    jumpArrow2.rotation.x = 0.3;
+                    jumpArrow2.rotation.y = Math.PI;
+                    obstacleGroup.add(jumpArrow2);
                     break;
                     
                 case 'low':
                     // 低矮障碍物 - 需要跳跃
-                    const lowGeometry = new THREE.BoxGeometry(3.5, 1, 3);
                     const lowMaterial = new THREE.MeshPhongMaterial({
                         color: 0xff8800,
-                        shininess: 50,
-                        emissive: 0x442200
+                        shininess: 100,
+                        emissive: 0x442200,
+                        specular: 0xffffff
                     });
-                    const low = new THREE.Mesh(lowGeometry, lowMaterial);
-                    low.position.y = 0.5;
-                    low.castShadow = true;
-                    obstacleGroup.add(low);
+                    
+                    // 主体 - 低矮但有更多细节
+                    const lowBaseGeometry = new THREE.BoxGeometry(3.5, 0.6, 3);
+                    const lowBase = new THREE.Mesh(lowBaseGeometry, lowMaterial);
+                    lowBase.position.y = 0.3;
+                    lowBase.castShadow = true;
+                    obstacleGroup.add(lowBase);
+                    
+                    // 顶部尖刺/凸起
+                    for (let i = -1; i <= 1; i++) {
+                        const spikeGeometry = new THREE.ConeGeometry(0.3, 0.5, 6);
+                        const spike = new THREE.Mesh(spikeGeometry, lowMaterial);
+                        spike.position.set(i * 1.2, 0.85, 0);
+                        spike.castShadow = true;
+                        obstacleGroup.add(spike);
+                    }
+                    
+                    // 发光边框
+                    const lowGlowGeometry = new THREE.BoxGeometry(3.8, 0.8, 3.3);
+                    const lowGlowMaterial = new THREE.MeshBasicMaterial({
+                        color: 0xffaa44,
+                        transparent: true,
+                        opacity: 0.3
+                    });
+                    const lowGlow = new THREE.Mesh(lowGlowGeometry, lowGlowMaterial);
+                    lowGlow.position.y = 0.4;
+                    obstacleGroup.add(lowGlow);
+                    
+                    // 警示条纹
+                    const lowStripeGeometry = new THREE.BoxGeometry(3.5, 0.08, 3);
+                    const lowStripeMaterial = new THREE.MeshPhongMaterial({
+                        color: 0xffff00,
+                        shininess: 100,
+                        emissive: 0x444400
+                    });
+                    
+                    for (let i = 0; i < 3; i++) {
+                        const stripe = new THREE.Mesh(lowStripeGeometry, lowStripeMaterial);
+                        stripe.position.y = 0.15 + i * 0.25;
+                        obstacleGroup.add(stripe);
+                    }
                     break;
                     
                 case 'double':
-                    // 双重障碍物
+                    // 双重障碍物 - 两个尖塔
+                    const doubleMaterial = new THREE.MeshPhongMaterial({
+                        color: 0x8844ff,
+                        shininess: 100,
+                        emissive: 0x220044,
+                        specular: 0xffffff
+                    });
+                    
+                    const doubleGlowMaterial = new THREE.MeshBasicMaterial({
+                        color: 0xaa66ff,
+                        transparent: true,
+                        opacity: 0.4
+                    });
+                    
                     for (let i = 0; i < 2; i++) {
-                        const doubleGeometry = new THREE.BoxGeometry(1.4, 2.5, 1.4);
-                        const doubleMaterial = new THREE.MeshPhongMaterial({
-                            color: 0x8844ff,
-                            shininess: 50,
-                            emissive: 0x220044
+                        const xOffset = i === 0 ? -0.9 : 0.9;
+                        
+                        // 主体（多层塔状）
+                        const baseGeometry = new THREE.CylinderGeometry(0.5, 0.7, 0.6, 8);
+                        const base = new THREE.Mesh(baseGeometry, doubleMaterial);
+                        base.position.set(xOffset, 0.3, 0);
+                        base.castShadow = true;
+                        obstacleGroup.add(base);
+                        
+                        // 中层
+                        const midGeometry = new THREE.CylinderGeometry(0.4, 0.5, 1.2, 8);
+                        const mid = new THREE.Mesh(midGeometry, doubleMaterial);
+                        mid.position.set(xOffset, 1.2, 0);
+                        mid.castShadow = true;
+                        obstacleGroup.add(mid);
+                        
+                        // 顶部尖顶
+                        const topGeometry = new THREE.ConeGeometry(0.45, 0.9, 8);
+                        const top = new THREE.Mesh(topGeometry, doubleMaterial);
+                        top.position.set(xOffset, 2.25, 0);
+                        top.castShadow = true;
+                        obstacleGroup.add(top);
+                        
+                        // 发光效果
+                        const glowGeometry = new THREE.CylinderGeometry(0.6, 0.85, 2.8, 8);
+                        const glow = new THREE.Mesh(glowGeometry, doubleGlowMaterial);
+                        glow.position.set(xOffset, 1.4, 0);
+                        obstacleGroup.add(glow);
+                        
+                        // 装饰环
+                        const ringGeometry = new THREE.TorusGeometry(0.55, 0.05, 8, 16);
+                        const ringMaterial = new THREE.MeshBasicMaterial({
+                            color: 0xffffff,
+                            transparent: true,
+                            opacity: 0.7
                         });
-                        const double = new THREE.Mesh(doubleGeometry, doubleMaterial);
-                        double.position.set(i === 0 ? -0.8 : 0.8, 1.25, 0);
-                        double.castShadow = true;
-                        obstacleGroup.add(double);
+                        
+                        for (let r = 0; r < 3; r++) {
+                            const ring = new THREE.Mesh(ringGeometry, ringMaterial);
+                            ring.rotation.x = Math.PI / 2;
+                            ring.position.set(xOffset, 0.5 + r * 0.9, 0);
+                            obstacleGroup.add(ring);
+                        }
+                        
+                        // 顶部能量球
+                        const orbGeometry = new THREE.SphereGeometry(0.15, 8, 8);
+                        const orbMaterial = new THREE.MeshBasicMaterial({
+                            color: 0xffffff,
+                            transparent: true,
+                            opacity: 0.9
+                        });
+                        const orb = new THREE.Mesh(orbGeometry, orbMaterial);
+                        orb.position.set(xOffset, 2.8, 0);
+                        obstacleGroup.add(orb);
                     }
                     break;
                     
                 case 'tall':
-                    // 高障碍物 - 需要滑铲
-                    const tallGeometry = new THREE.BoxGeometry(3, 4, 2);
-                    const tallMaterial = new THREE.MeshPhongMaterial({
-                        color: 0x44aaff,
-                        shininess: 50,
-                        emissive: 0x002244
+                    // 横梁障碍物 - 需要滑铲从下方通过
+                    // 设计：悬浮横梁，底部高度1.5单位
+                    // 正常玩家高度约3单位，会撞到横梁
+                    // 滑铲玩家高度约1单位，可以从下方通过
+                    const slideMaterial = new THREE.MeshPhongMaterial({
+                        color: 0x00ffff,
+                        shininess: 100,
+                        emissive: 0x004444
                     });
-                    const tall = new THREE.Mesh(tallGeometry, tallMaterial);
-                    tall.position.y = 2;
-                    tall.castShadow = true;
-                    obstacleGroup.add(tall);
+                    
+                    const slideGlowMaterial = new THREE.MeshBasicMaterial({
+                        color: 0x00ffff,
+                        transparent: true,
+                        opacity: 0.5
+                    });
+                    
+                    // 主横梁 (底部高度1.5单位)
+                    // 横梁高度1.0，所以中心位置是1.5 + 0.5 = 2.0
+                    const beamGeometry = new THREE.BoxGeometry(3.5, 1.0, 1.5);
+                    const beam = new THREE.Mesh(beamGeometry, slideMaterial);
+                    beam.position.set(0, 2.0, 0);
+                    beam.castShadow = true;
+                    obstacleGroup.add(beam);
+                    
+                    // 横梁发光边框
+                    const glowBeamGeometry = new THREE.BoxGeometry(3.8, 1.3, 1.8);
+                    const glowBeam = new THREE.Mesh(glowBeamGeometry, slideGlowMaterial);
+                    glowBeam.position.set(0, 2.0, 0);
+                    obstacleGroup.add(glowBeam);
+                    
+                    // 两侧支撑柱（在车道边缘，不会碰撞到玩家）
+                    const pillarGeometry = new THREE.BoxGeometry(0.3, 2.5, 0.6);
+                    const pillarMaterial = new THREE.MeshPhongMaterial({
+                        color: 0x00cccc,
+                        shininess: 80,
+                        emissive: 0x002222
+                    });
+                    
+                    // 左支柱（在障碍物左侧边缘外）
+                    const leftPillar = new THREE.Mesh(pillarGeometry, pillarMaterial);
+                    leftPillar.position.set(-2.0, 0.75, 0);
+                    leftPillar.castShadow = true;
+                    obstacleGroup.add(leftPillar);
+                    
+                    // 右支柱
+                    const rightPillar = new THREE.Mesh(pillarGeometry, pillarMaterial);
+                    rightPillar.position.set(2.0, 0.75, 0);
+                    rightPillar.castShadow = true;
+                    obstacleGroup.add(rightPillar);
+                    
+                    // 添加下滑箭头指示器 - 明确提示玩家需要滑铲
+                    const arrowShape = new THREE.Shape();
+                    arrowShape.moveTo(-0.6, 0);
+                    arrowShape.lineTo(0, -1.0);
+                    arrowShape.lineTo(0.6, 0);
+                    arrowShape.lineTo(0.3, 0);
+                    arrowShape.lineTo(0.3, 0.5);
+                    arrowShape.lineTo(-0.3, 0.5);
+                    arrowShape.lineTo(-0.3, 0);
+                    arrowShape.lineTo(-0.6, 0);
+                    
+                    const arrowGeometry = new THREE.ShapeGeometry(arrowShape);
+                    const arrowMaterial = new THREE.MeshBasicMaterial({
+                        color: 0x00ffff,
+                        side: THREE.DoubleSide
+                    });
+                    
+                    // 前方箭头
+                    const arrow1 = new THREE.Mesh(arrowGeometry, arrowMaterial);
+                    arrow1.position.set(0, 0.8, 0.95);
+                    arrow1.rotation.x = -0.2;
+                    obstacleGroup.add(arrow1);
+                    
+                    // 后方箭头
+                    const arrow2 = new THREE.Mesh(arrowGeometry, arrowMaterial);
+                    arrow2.position.set(0, 0.8, -0.95);
+                    arrow2.rotation.x = 0.2;
+                    arrow2.rotation.y = Math.PI;
+                    obstacleGroup.add(arrow2);
+                    
+                    // 顶部闪烁警示灯
+                    const lightGeometry = new THREE.SphereGeometry(0.2, 8, 8);
+                    const lightMaterial = new THREE.MeshBasicMaterial({
+                        color: 0xffff00,
+                        transparent: true,
+                        opacity: 0.9
+                    });
+                    
+                    const warningLight1 = new THREE.Mesh(lightGeometry, lightMaterial);
+                    warningLight1.position.set(-1.0, 2.8, 0);
+                    obstacleGroup.add(warningLight1);
+                    
+                    const warningLight2 = new THREE.Mesh(lightGeometry, lightMaterial);
+                    warningLight2.position.set(1.0, 2.8, 0);
+                    obstacleGroup.add(warningLight2);
                     break;
             }
             
@@ -990,9 +1591,46 @@
                 player.rotation.z *= 0.9;
             }
             
-            // 玩家光环旋转
-            if (player.children[3]) {
-                player.children[3].rotation.z += 0.05;
+            // 多层光环旋转动画
+            player.children.forEach((child) => {
+                if (child.userData && child.userData.ringIndex !== undefined) {
+                    child.rotation.z += child.userData.ringSpeed;
+                    // 光环上下浮动效果
+                    child.position.y = 0.5 + Math.sin(Date.now() * 0.005 + child.userData.ringIndex) * 0.1;
+                }
+            });
+            
+            // 尾焰动画效果
+            if (player.userData.flameGroup) {
+                const flameGroup = player.userData.flameGroup;
+                const time = Date.now() * 0.01;
+                
+                // 主火焰缩放脉动
+                if (flameGroup.children[0]) {
+                    const scale = 1 + Math.sin(time) * 0.1;
+                    flameGroup.children[0].scale.set(scale, scale * (0.8 + Math.sin(time * 1.5) * 0.2), scale);
+                }
+                
+                // 内焰缩放
+                if (flameGroup.children[1]) {
+                    const scale = 0.9 + Math.sin(time * 2) * 0.15;
+                    flameGroup.children[1].scale.set(scale, scale, scale);
+                }
+                
+                // 侧焰摇摆效果
+                for (let i = 2; i < flameGroup.children.length; i++) {
+                    const sideFlame = flameGroup.children[i];
+                    const angle = (i - 2) / 4 * Math.PI * 2;
+                    sideFlame.scale.y = 0.8 + Math.sin(time + angle) * 0.3;
+                    sideFlame.scale.x = 0.8 + Math.sin(time * 1.3 + angle) * 0.2;
+                }
+            }
+            
+            // 能量核心脉动
+            const coreIndex = player.children.length - 1;
+            if (player.children[coreIndex] && player.children[coreIndex].geometry.type === 'SphereGeometry') {
+                const pulseScale = 1 + Math.sin(Date.now() * 0.01) * 0.2;
+                player.children[coreIndex].scale.set(pulseScale, pulseScale, pulseScale);
             }
         }
         
@@ -1027,11 +1665,11 @@
             
             // 简单的AABB碰撞检测
             const playerHalfWidth = 0.5;
-            const playerHalfHeight = isSliding ? 0.5 : 1.5;
-            const playerHalfDepth = 0.5;
+            const playerBaseHeight = 3.0;
+            const playerTopY = playerY + (isSliding ? playerBaseHeight * 0.5 : playerBaseHeight);
+            const playerBottomY = playerY;
             
             const obstacleHalfWidth = obstacle.userData.width / 2;
-            const obstacleHalfHeight = obstacle.userData.height / 2;
             const obstacleHalfDepth = 1.5;
             
             // Z轴检测（是否在玩家前方附近）
@@ -1046,20 +1684,50 @@
                     const obstacleType = obstacle.userData.type;
                     
                     if (obstacleType === 'tall') {
-                        // 高障碍物 - 只有滑铲才能通过
-                        if (!isSliding) {
-                            yOverlap = true;
+                        // 滑铲障碍物 - 横梁在y=1.5到y=2.5之间
+                        // 玩家需要滑铲（压低身体）从下方通过
+                        // 或者跳得非常高从上方越过
+                        const beamBottomY = 1.5;
+                        const beamTopY = 2.5;
+                        
+                        // 检测玩家与横梁是否重叠
+                        // 玩家正常站立：底部y=0，顶部y=3 → 与横梁重叠
+                        // 玩家滑铲：底部y=-0.5，顶部y=1.0 → 不重叠
+                        // 玩家跳跃很高：底部y>2.5 → 不重叠
+                        
+                        const playerActualTop = isSliding ? (playerY + 1.0) : (playerY + 3.0);
+                        const playerActualBottom = playerY;
+                        
+                        // 检查是否与横梁重叠
+                        const overlapWithBeam = !(playerActualTop < beamBottomY || playerActualBottom > beamTopY);
+                        
+                        // 如果玩家在滑铲，检查滑铲后的高度是否真的能通过
+                        // 如果玩家没有滑铲，检查是否重叠
+                        if (isSliding) {
+                            // 滑铲时，玩家顶部应该低于横梁底部
+                            // 如果跳得很高，也可能从上方越过
+                            yOverlap = overlapWithBeam;
+                        } else {
+                            // 没滑铲时，检查是否重叠
+                            // 但如果跳得足够高（底部>2.5），也能从上方越过
+                            yOverlap = overlapWithBeam;
                         }
                     } else if (obstacleType === 'low') {
-                        // 低障碍物 - 跳跃才能通过
-                        if (playerY < 1) {
-                            yOverlap = true;
-                        }
+                        // 低障碍物 - 高度约1.0单位，需要跳跃才能通过
+                        const obstacleTopY = 1.0;
+                        const playerActualTop = playerY + 3.0;
+                        const playerActualBottom = playerY;
+                        
+                        // 如果玩家跳跃足够高（底部>1.0），可以越过
+                        yOverlap = playerActualBottom < obstacleTopY;
                     } else {
-                        // 普通障碍物 - 需要跳跃或换道
-                        if (playerY < 1.5) {
-                            yOverlap = true;
-                        }
+                        // 普通障碍物和双重障碍物 - 高度约2.0-2.5单位
+                        // 需要跳跃或换道
+                        const obstacleTopY = 2.5;
+                        const playerActualBottom = playerY;
+                        
+                        // 如果玩家跳跃足够高（底部>2.5），可以越过
+                        yOverlap = playerActualBottom < obstacleTopY;
                     }
                     
                     if (yOverlap) {
@@ -1102,26 +1770,43 @@
         function updateTrack() {
             trackPosition += currentSpeed * 2;
             
-            // 移动赛道
+            // 移动所有赛道段
             track.children.forEach((segment, index) => {
                 segment.position.z += currentSpeed * 2;
+            });
+            
+            // 检查并循环超出的赛道段
+            const segmentsToRecycle = [];
+            track.children.forEach((segment) => {
+                if (segment.position.z > 30) {
+                    segmentsToRecycle.push(segment);
+                }
+            });
+            
+            // 找到当前最远的赛道段位置
+            let minZ = Infinity;
+            track.children.forEach(s => {
+                if (s.position.z < minZ) minZ = s.position.z;
+            });
+            
+            // 回收并重新放置赛道段
+            segmentsToRecycle.forEach((segment, index) => {
+                segment.position.z = minZ - 20 * (index + 1);
                 
-                // 循环赛道段
-                if (segment.position.z > 20) {
-                    // 找到最靠后的赛道段位置
-                    let minZ = Infinity;
-                    track.children.forEach(s => {
-                        if (s.position.z < minZ) minZ = s.position.z;
-                    });
-                    
-                    segment.position.z = minZ - 20;
-                    
-                    // 更新颜色
-                    const colorIndex = Math.floor(Math.abs(segment.position.z) / 20) % rainbowColors.length;
-                    if (segment.children[0] && segment.children[0].material) {
-                        segment.children[0].material.color.setHex(rainbowColors[colorIndex]);
-                        segment.children[0].material.emissive.setHex(rainbowColors[colorIndex]);
-                    }
+                // 更新颜色
+                const colorIndex = Math.floor(Math.abs(segment.position.z) / 20) % rainbowColors.length;
+                if (segment.children[0] && segment.children[0].material) {
+                    segment.children[0].material.color.setHex(rainbowColors[colorIndex]);
+                    segment.children[0].material.emissive.setHex(rainbowColors[colorIndex]);
+                }
+                
+                // 更新侧边墙颜色
+                const wallColorIndex = (colorIndex + 3) % rainbowColors.length;
+                if (segment.children[4] && segment.children[4].material) {
+                    segment.children[4].material.color.setHex(rainbowColors[wallColorIndex]);
+                }
+                if (segment.children[5] && segment.children[5].material) {
+                    segment.children[5].material.color.setHex(rainbowColors[wallColorIndex]);
                 }
             });
             
