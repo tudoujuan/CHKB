@@ -1,0 +1,1234 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>彩虹狂飙 - 3D跑酷竞速</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            overflow: hidden;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        }
+        
+        #gameCanvas {
+            display: block;
+            width: 100vw;
+            height: 100vh;
+        }
+        
+        #uiContainer {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 10;
+        }
+        
+        .menu-screen {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            background: rgba(0, 0, 0, 0.7);
+            backdrop-filter: blur(10px);
+            pointer-events: auto;
+        }
+        
+        .hidden {
+            display: none !important;
+        }
+        
+        .game-title {
+            font-size: 5rem;
+            font-weight: bold;
+            background: linear-gradient(90deg, #ff0080, #ff8c00, #40e0d0, #8a2be2, #ff0080);
+            background-size: 400% 400%;
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            animation: rainbow 3s ease infinite;
+            text-shadow: 0 0 30px rgba(255, 255, 255, 0.3);
+            margin-bottom: 1rem;
+        }
+        
+        .game-subtitle {
+            font-size: 1.5rem;
+            color: #fff;
+            margin-bottom: 3rem;
+            opacity: 0.8;
+        }
+        
+        @keyframes rainbow {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+        
+        .mode-selection {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+        
+        .mode-btn {
+            padding: 1.5rem 2.5rem;
+            font-size: 1.2rem;
+            font-weight: bold;
+            border: none;
+            border-radius: 15px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            color: white;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.3);
+        }
+        
+        .mode-btn:hover {
+            transform: translateY(-5px) scale(1.05);
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.4);
+        }
+        
+        .mode-btn.classic { background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); }
+        .mode-btn.timer { background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%); }
+        .mode-btn.endless { background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%); }
+        .mode-btn.challenge { background: linear-gradient(135deg, #fa709a 0%, #fee140 100%); }
+        
+        .controls-info {
+            color: #fff;
+            text-align: center;
+            margin-top: 2rem;
+            padding: 1rem;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 10px;
+            max-width: 500px;
+        }
+        
+        .controls-info h3 {
+            margin-bottom: 1rem;
+            color: #ffd700;
+        }
+        
+        .controls-info p {
+            margin: 0.5rem 0;
+            opacity: 0.9;
+        }
+        
+        .hud {
+            position: absolute;
+            top: 20px;
+            left: 20px;
+            right: 20px;
+            display: flex;
+            justify-content: space-between;
+            color: white;
+            font-size: 1.2rem;
+            font-weight: bold;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.5);
+        }
+        
+        .hud-item {
+            background: rgba(0, 0, 0, 0.5);
+            padding: 10px 20px;
+            border-radius: 10px;
+            backdrop-filter: blur(5px);
+        }
+        
+        .score-display {
+            color: #ffd700;
+        }
+        
+        .time-display {
+            color: #00ff88;
+        }
+        
+        .speed-display {
+            color: #ff6600;
+        }
+        
+        .game-over-screen {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            background: rgba(0, 0, 0, 0.8);
+            backdrop-filter: blur(10px);
+            pointer-events: auto;
+        }
+        
+        .game-over-title {
+            font-size: 4rem;
+            font-weight: bold;
+            color: #ff4444;
+            margin-bottom: 1rem;
+            text-shadow: 0 0 20px rgba(255, 68, 68, 0.5);
+        }
+        
+        .game-over-stats {
+            color: white;
+            font-size: 1.5rem;
+            margin-bottom: 2rem;
+            text-align: center;
+        }
+        
+        .game-over-stats p {
+            margin: 0.5rem 0;
+        }
+        
+        .action-btn {
+            padding: 1rem 2.5rem;
+            font-size: 1.2rem;
+            font-weight: bold;
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin: 0.5rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+        
+        .action-btn:hover {
+            transform: translateY(-3px);
+        }
+        
+        .restart-btn {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+        
+        .menu-btn {
+            background: linear-gradient(135deg, #434343 0%, #000000 100%);
+            color: white;
+        }
+        
+        .pause-overlay {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background: rgba(0, 0, 0, 0.8);
+            padding: 3rem;
+            border-radius: 20px;
+            text-align: center;
+            pointer-events: auto;
+        }
+        
+        .pause-title {
+            font-size: 3rem;
+            color: #fff;
+            margin-bottom: 2rem;
+        }
+        
+        .mobile-controls {
+            position: absolute;
+            bottom: 20px;
+            left: 0;
+            right: 0;
+            display: none;
+            justify-content: space-around;
+            pointer-events: auto;
+        }
+        
+        .mobile-btn {
+            width: 80px;
+            height: 80px;
+            border-radius: 50%;
+            border: none;
+            background: rgba(255, 255, 255, 0.2);
+            color: white;
+            font-size: 2rem;
+            font-weight: bold;
+            cursor: pointer;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            backdrop-filter: blur(5px);
+            transition: all 0.2s;
+        }
+        
+        .mobile-btn:active {
+            background: rgba(255, 255, 255, 0.4);
+            transform: scale(0.95);
+        }
+        
+        @media (max-width: 768px) {
+            .game-title {
+                font-size: 3rem;
+            }
+            
+            .mode-selection {
+                grid-template-columns: 1fr;
+                gap: 1rem;
+            }
+            
+            .mobile-controls {
+                display: flex;
+            }
+        }
+    </style>
+</head>
+<body>
+    <canvas id="gameCanvas"></canvas>
+    
+    <div id="uiContainer">
+        <!-- 主菜单 -->
+        <div id="mainMenu" class="menu-screen">
+            <h1 class="game-title">彩虹狂飙</h1>
+            <p class="game-subtitle">3D跑酷竞速游戏</p>
+            
+            <div class="mode-selection">
+                <button class="mode-btn classic" onclick="startGame('classic')">
+                    经典模式<br><small>完成赛道</small>
+                </button>
+                <button class="mode-btn timer" onclick="startGame('timer')">
+                    计时模式<br><small>限时挑战</small>
+                </button>
+                <button class="mode-btn endless" onclick="startGame('endless')">
+                    无尽模式<br><small>生存挑战</small>
+                </button>
+                <button class="mode-btn challenge" onclick="startGame('challenge')">
+                    挑战模式<br><small>极限难度</small>
+                </button>
+            </div>
+            
+            <div class="controls-info">
+                <h3>操作说明</h3>
+                <p>⬅️ A / ← : 向左移动</p>
+                <p>➡️ D / → : 向右移动</p>
+                <p>⬆️ 空格 : 跳跃</p>
+                <p>⬇️ S : 滑铲</p>
+                <p>P / ESC : 暂停</p>
+            </div>
+        </div>
+        
+        <!-- HUD -->
+        <div id="hud" class="hud hidden">
+            <div class="hud-item score-display">
+                分数: <span id="scoreValue">0</span>
+            </div>
+            <div class="hud-item time-display">
+                时间: <span id="timeValue">00:00</span>
+            </div>
+            <div class="hud-item speed-display">
+                速度: <span id="speedValue">0</span> km/h
+            </div>
+        </div>
+        
+        <!-- 暂停界面 -->
+        <div id="pauseOverlay" class="pause-overlay hidden">
+            <h2 class="pause-title">游戏暂停</h2>
+            <button class="action-btn restart-btn" onclick="resumeGame()">继续游戏</button>
+            <button class="action-btn menu-btn" onclick="returnToMenu()">返回菜单</button>
+        </div>
+        
+        <!-- 游戏结束界面 -->
+        <div id="gameOverScreen" class="game-over-screen hidden">
+            <h2 class="game-over-title">游戏结束</h2>
+            <div class="game-over-stats">
+                <p>最终分数: <span id="finalScore">0</span></p>
+                <p>存活时间: <span id="finalTime">00:00</span></p>
+                <p>最高速度: <span id="finalSpeed">0</span> km/h</p>
+            </div>
+            <div>
+                <button class="action-btn restart-btn" onclick="restartGame()">再来一次</button>
+                <button class="action-btn menu-btn" onclick="returnToMenu()">返回菜单</button>
+            </div>
+        </div>
+        
+        <!-- 移动端控制 -->
+        <div class="mobile-controls">
+            <button class="mobile-btn" id="mobileLeft">⬅️</button>
+            <button class="mobile-btn" id="mobileJump">⬆️</button>
+            <button class="mobile-btn" id="mobileSlide">⬇️</button>
+            <button class="mobile-btn" id="mobileRight">➡️</button>
+        </div>
+    </div>
+    
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <script>
+        // 游戏核心变量
+        let scene, camera, renderer;
+        let player, track, obstacles = [], particles = [];
+        let gameState = 'menu'; // menu, playing, paused, gameover
+        let gameMode = 'classic';
+        let score = 0, time = 0, speed = 0, maxSpeed = 0;
+        let baseSpeed = 0.15, currentSpeed = baseSpeed;
+        let trackLength = 0, trackPosition = 0;
+        let lastTime = 0;
+        let keys = {};
+        let playerLane = 1; // 0=左, 1=中, 2=右
+        let targetLane = 1;
+        let isJumping = false, isSliding = false;
+        let jumpVelocity = 0, jumpHeight = 2;
+        let slideTimer = 0, slideDuration = 30;
+        let obstacleSpawnTimer = 0;
+        let rainbowColors = [
+            0xff0080, 0xff4040, 0xff8000, 0xffc000, 0x80ff00,
+            0x00ff80, 0x00ffff, 0x0080ff, 0x8000ff, 0xff00ff
+        ];
+        let particleSystem;
+        
+        // 移动端控制
+        let mobileLeftPressed = false;
+        let mobileRightPressed = false;
+        let mobileJumpPressed = false;
+        let mobileSlidePressed = false;
+        
+        // 初始化Three.js场景
+        function init() {
+            scene = new THREE.Scene();
+            scene.fog = new THREE.Fog(0x0a0a2a, 10, 150);
+            
+            camera = new THREE.PerspectiveCamera(75, window.innerWidth / window.innerHeight, 0.1, 1000);
+            camera.position.set(0, 8, 12);
+            camera.lookAt(0, 2, -20);
+            
+            renderer = new THREE.WebGLRenderer({ 
+                canvas: document.getElementById('gameCanvas'),
+                antialias: true,
+                alpha: true
+            });
+            renderer.setSize(window.innerWidth, window.innerHeight);
+            renderer.setClearColor(0x0a0a2a);
+            renderer.shadowMap.enabled = true;
+            renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+            
+            // 灯光
+            const ambientLight = new THREE.AmbientLight(0x404080, 0.6);
+            scene.add(ambientLight);
+            
+            const directionalLight = new THREE.DirectionalLight(0xffffff, 0.8);
+            directionalLight.position.set(5, 10, 5);
+            directionalLight.castShadow = true;
+            directionalLight.shadow.mapSize.width = 2048;
+            directionalLight.shadow.mapSize.height = 2048;
+            scene.add(directionalLight);
+            
+            const pointLight1 = new THREE.PointLight(0xff00ff, 1, 50);
+            pointLight1.position.set(-10, 5, -20);
+            scene.add(pointLight1);
+            
+            const pointLight2 = new THREE.PointLight(0x00ffff, 1, 50);
+            pointLight2.position.set(10, 5, -20);
+            scene.add(pointLight2);
+            
+            // 创建玩家
+            createPlayer();
+            
+            // 创建赛道
+            createTrack();
+            
+            // 创建粒子效果
+            createParticles();
+            
+            // 事件监听
+            window.addEventListener('resize', onWindowResize);
+            window.addEventListener('keydown', onKeyDown);
+            window.addEventListener('keyup', onKeyUp);
+            
+            // 移动端事件
+            setupMobileControls();
+            
+            // 开始动画循环
+            animate();
+        }
+        
+        function createPlayer() {
+            const playerGroup = new THREE.Group();
+            
+            // 身体主体 - 使用圆柱体和球体组合替代CapsuleGeometry
+            const bodyGeometry = new THREE.CylinderGeometry(0.4, 0.4, 1.2, 16);
+            const bodyMaterial = new THREE.MeshPhongMaterial({ 
+                color: 0xff4488,
+                shininess: 100,
+                emissive: 0x220011
+            });
+            const body = new THREE.Mesh(bodyGeometry, bodyMaterial);
+            body.position.y = 1.2;
+            body.castShadow = true;
+            playerGroup.add(body);
+            
+            // 顶部球体
+            const topSphereGeometry = new THREE.SphereGeometry(0.4, 16, 16);
+            const topSphere = new THREE.Mesh(topSphereGeometry, bodyMaterial);
+            topSphere.position.y = 1.8;
+            topSphere.castShadow = true;
+            playerGroup.add(topSphere);
+            
+            // 底部球体
+            const bottomSphere = new THREE.Mesh(topSphereGeometry, bodyMaterial);
+            bottomSphere.position.y = 0.6;
+            bottomSphere.castShadow = true;
+            playerGroup.add(bottomSphere);
+            
+            // 头部
+            const headGeometry = new THREE.SphereGeometry(0.35, 16, 16);
+            const headMaterial = new THREE.MeshPhongMaterial({ 
+                color: 0xffccaa,
+                shininess: 50
+            });
+            const head = new THREE.Mesh(headGeometry, headMaterial);
+            head.position.y = 2.4;
+            head.castShadow = true;
+            playerGroup.add(head);
+            
+            // 眼睛
+            const eyeGeometry = new THREE.SphereGeometry(0.08, 8, 8);
+            const eyeMaterial = new THREE.MeshPhongMaterial({ color: 0x000000 });
+            
+            const leftEye = new THREE.Mesh(eyeGeometry, eyeMaterial);
+            leftEye.position.set(-0.12, 2.45, 0.25);
+            playerGroup.add(leftEye);
+            
+            const rightEye = new THREE.Mesh(eyeGeometry, eyeMaterial);
+            rightEye.position.set(0.12, 2.45, 0.25);
+            playerGroup.add(rightEye);
+            
+            // 发光光环
+            const ringGeometry = new THREE.TorusGeometry(0.8, 0.05, 8, 32);
+            const ringMaterial = new THREE.MeshBasicMaterial({ 
+                color: 0xff00ff,
+                transparent: true,
+                opacity: 0.8
+            });
+            const ring = new THREE.Mesh(ringGeometry, ringMaterial);
+            ring.rotation.x = Math.PI / 2;
+            ring.position.y = 0.5;
+            playerGroup.add(ring);
+            
+            // 尾焰效果
+            const trailGeometry = new THREE.ConeGeometry(0.3, 1.5, 8);
+            const trailMaterial = new THREE.MeshBasicMaterial({ 
+                color: 0x00ffff,
+                transparent: true,
+                opacity: 0.7
+            });
+            const trail = new THREE.Mesh(trailGeometry, trailMaterial);
+            trail.rotation.x = Math.PI;
+            trail.position.set(0, 0.5, 1.2);
+            playerGroup.add(trail);
+            
+            playerGroup.position.set(0, 0, 5);
+            scene.add(playerGroup);
+            player = playerGroup;
+        }
+        
+        function createTrack() {
+            track = new THREE.Group();
+            
+            // 创建多条赛道段
+            for (let i = 0; i < 50; i++) {
+                createTrackSegment(i * -20);
+            }
+            
+            scene.add(track);
+        }
+        
+        function createTrackSegment(zPosition) {
+            const segmentGroup = new THREE.Group();
+            
+            // 赛道主面
+            const trackWidth = 12;
+            const trackLength = 20;
+            const trackGeometry = new THREE.PlaneGeometry(trackWidth, trackLength);
+            
+            // 使用渐变色材质
+            const colorIndex = Math.floor(Math.abs(zPosition) / 20) % rainbowColors.length;
+            const trackMaterial = new THREE.MeshPhongMaterial({
+                color: rainbowColors[colorIndex],
+                transparent: true,
+                opacity: 0.8,
+                shininess: 100,
+                emissive: rainbowColors[colorIndex],
+                emissiveIntensity: 0.2
+            });
+            
+            const trackMesh = new THREE.Mesh(trackGeometry, trackMaterial);
+            trackMesh.rotation.x = -Math.PI / 2;
+            trackMesh.position.set(0, 0.01, zPosition);
+            trackMesh.receiveShadow = true;
+            segmentGroup.add(trackMesh);
+            
+            // 赛道边界发光线
+            const lineGeometry = new THREE.BufferGeometry();
+            const linePoints = [
+                new THREE.Vector3(-6, 0.1, zPosition + 10),
+                new THREE.Vector3(-6, 0.1, zPosition - 10),
+                new THREE.Vector3(6, 0.1, zPosition - 10),
+                new THREE.Vector3(6, 0.1, zPosition + 10)
+            ];
+            lineGeometry.setFromPoints(linePoints);
+            
+            const lineMaterial = new THREE.LineBasicMaterial({
+                color: 0xffffff,
+                linewidth: 2
+            });
+            
+            const line = new THREE.Line(lineGeometry, lineMaterial);
+            segmentGroup.add(line);
+            
+            // 车道分隔线
+            for (let lane = -1; lane <= 1; lane += 2) {
+                const dividerGeometry = new THREE.PlaneGeometry(0.1, 2);
+                const dividerMaterial = new THREE.MeshBasicMaterial({ 
+                    color: 0xffffff,
+                    transparent: true,
+                    opacity: 0.5
+                });
+                
+                for (let i = -8; i < 10; i += 4) {
+                    const divider = new THREE.Mesh(dividerGeometry, dividerMaterial);
+                    divider.rotation.x = -Math.PI / 2;
+                    divider.position.set(lane * 2, 0.02, zPosition + i);
+                    segmentGroup.add(divider);
+                }
+            }
+            
+            // 侧边霓虹墙
+            const wallHeight = 3;
+            const wallGeometry = new THREE.PlaneGeometry(trackLength, wallHeight);
+            const wallMaterial = new THREE.MeshBasicMaterial({
+                color: rainbowColors[(colorIndex + 3) % rainbowColors.length],
+                transparent: true,
+                opacity: 0.3,
+                side: THREE.DoubleSide
+            });
+            
+            // 左墙
+            const leftWall = new THREE.Mesh(wallGeometry, wallMaterial);
+            leftWall.position.set(-6, wallHeight / 2, zPosition);
+            leftWall.rotation.y = Math.PI / 2;
+            segmentGroup.add(leftWall);
+            
+            // 右墙
+            const rightWall = new THREE.Mesh(wallGeometry, wallMaterial);
+            rightWall.position.set(6, wallHeight / 2, zPosition);
+            rightWall.rotation.y = -Math.PI / 2;
+            segmentGroup.add(rightWall);
+            
+            track.add(segmentGroup);
+        }
+        
+        function createParticles() {
+            // 创建速度线粒子效果
+            const particleCount = 200;
+            const geometry = new THREE.BufferGeometry();
+            const positions = new Float32Array(particleCount * 3);
+            const colors = new Float32Array(particleCount * 3);
+            
+            for (let i = 0; i < particleCount; i++) {
+                positions[i * 3] = (Math.random() - 0.5) * 20;
+                positions[i * 3 + 1] = Math.random() * 10;
+                positions[i * 3 + 2] = -Math.random() * 100 - 10;
+                
+                const color = new THREE.Color(rainbowColors[Math.floor(Math.random() * rainbowColors.length)]);
+                colors[i * 3] = color.r;
+                colors[i * 3 + 1] = color.g;
+                colors[i * 3 + 2] = color.b;
+            }
+            
+            geometry.setAttribute('position', new THREE.BufferAttribute(positions, 3));
+            geometry.setAttribute('color', new THREE.BufferAttribute(colors, 3));
+            
+            const material = new THREE.PointsMaterial({
+                size: 0.15,
+                vertexColors: true,
+                transparent: true,
+                opacity: 0.8,
+                blending: THREE.AdditiveBlending
+            });
+            
+            particleSystem = new THREE.Points(geometry, material);
+            scene.add(particleSystem);
+        }
+        
+        function createObstacle() {
+            const obstacleTypes = ['box', 'low', 'double', 'tall'];
+            const type = obstacleTypes[Math.floor(Math.random() * obstacleTypes.length)];
+            
+            // 随机选择车道 (0=左, 1=中, 2=右)
+            const lane = Math.floor(Math.random() * 3);
+            
+            let obstacle;
+            const obstacleGroup = new THREE.Group();
+            
+            switch(type) {
+                case 'box':
+                    // 普通障碍物 - 需要跳跃或换道
+                    const boxGeometry = new THREE.BoxGeometry(3, 2, 3);
+                    const boxMaterial = new THREE.MeshPhongMaterial({
+                        color: 0xff4444,
+                        shininess: 50,
+                        emissive: 0x440000
+                    });
+                    const box = new THREE.Mesh(boxGeometry, boxMaterial);
+                    box.position.y = 1;
+                    box.castShadow = true;
+                    obstacleGroup.add(box);
+                    
+                    // 添加发光边框
+                    const boxEdgeGeometry = new THREE.EdgesGeometry(boxGeometry);
+                    const boxEdgeMaterial = new THREE.LineBasicMaterial({ color: 0xffff00 });
+                    const boxEdges = new THREE.LineSegments(boxEdgeGeometry, boxEdgeMaterial);
+                    boxEdges.position.y = 1;
+                    obstacleGroup.add(boxEdges);
+                    break;
+                    
+                case 'low':
+                    // 低矮障碍物 - 需要跳跃
+                    const lowGeometry = new THREE.BoxGeometry(3.5, 1, 3);
+                    const lowMaterial = new THREE.MeshPhongMaterial({
+                        color: 0xff8800,
+                        shininess: 50,
+                        emissive: 0x442200
+                    });
+                    const low = new THREE.Mesh(lowGeometry, lowMaterial);
+                    low.position.y = 0.5;
+                    low.castShadow = true;
+                    obstacleGroup.add(low);
+                    break;
+                    
+                case 'double':
+                    // 双重障碍物
+                    for (let i = 0; i < 2; i++) {
+                        const doubleGeometry = new THREE.BoxGeometry(1.4, 2.5, 1.4);
+                        const doubleMaterial = new THREE.MeshPhongMaterial({
+                            color: 0x8844ff,
+                            shininess: 50,
+                            emissive: 0x220044
+                        });
+                        const double = new THREE.Mesh(doubleGeometry, doubleMaterial);
+                        double.position.set(i === 0 ? -0.8 : 0.8, 1.25, 0);
+                        double.castShadow = true;
+                        obstacleGroup.add(double);
+                    }
+                    break;
+                    
+                case 'tall':
+                    // 高障碍物 - 需要滑铲
+                    const tallGeometry = new THREE.BoxGeometry(3, 4, 2);
+                    const tallMaterial = new THREE.MeshPhongMaterial({
+                        color: 0x44aaff,
+                        shininess: 50,
+                        emissive: 0x002244
+                    });
+                    const tall = new THREE.Mesh(tallGeometry, tallMaterial);
+                    tall.position.y = 2;
+                    tall.castShadow = true;
+                    obstacleGroup.add(tall);
+                    break;
+            }
+            
+            // 设置障碍物位置
+            const xOffset = (lane - 1) * 4;
+            obstacleGroup.position.set(xOffset, 0, -80);
+            
+            // 添加障碍物属性
+            obstacleGroup.userData = {
+                type: type,
+                lane: lane,
+                width: type === 'double' ? 3 : 3,
+                height: type === 'low' ? 1 : (type === 'tall' ? 4 : 2),
+                passed: false
+            };
+            
+            scene.add(obstacleGroup);
+            obstacles.push(obstacleGroup);
+        }
+        
+        // 游戏控制函数
+        function startGame(mode) {
+            gameMode = mode;
+            gameState = 'playing';
+            score = 0;
+            time = 0;
+            speed = 0;
+            maxSpeed = 0;
+            currentSpeed = baseSpeed;
+            trackPosition = 0;
+            playerLane = 1;
+            targetLane = 1;
+            isJumping = false;
+            isSliding = false;
+            jumpVelocity = 0;
+            slideTimer = 0;
+            obstacleSpawnTimer = 0;
+            
+            // 重置玩家位置
+            player.position.set(0, 0, 5);
+            player.rotation.set(0, 0, 0);
+            player.scale.set(1, 1, 1);
+            
+            // 清除现有障碍物
+            for (const obstacle of obstacles) {
+                scene.remove(obstacle);
+            }
+            obstacles = [];
+            
+            // 重置UI
+            document.getElementById('mainMenu').classList.add('hidden');
+            document.getElementById('hud').classList.remove('hidden');
+            document.getElementById('gameOverScreen').classList.add('hidden');
+            document.getElementById('pauseOverlay').classList.add('hidden');
+            
+            // 根据模式设置难度
+            switch(gameMode) {
+                case 'classic':
+                    baseSpeed = 0.15;
+                    currentSpeed = baseSpeed;
+                    trackLength = 5000;
+                    break;
+                case 'timer':
+                    baseSpeed = 0.18;
+                    currentSpeed = baseSpeed;
+                    trackLength = Infinity;
+                    time = 60; // 60秒倒计时
+                    break;
+                case 'endless':
+                    baseSpeed = 0.12;
+                    currentSpeed = baseSpeed;
+                    trackLength = Infinity;
+                    break;
+                case 'challenge':
+                    baseSpeed = 0.22;
+                    currentSpeed = baseSpeed;
+                    trackLength = Infinity;
+                    obstacleSpawnTimer = 50;
+                    break;
+            }
+            
+            updateHUD();
+        }
+        
+        function pauseGame() {
+            if (gameState === 'playing') {
+                gameState = 'paused';
+                document.getElementById('pauseOverlay').classList.remove('hidden');
+            }
+        }
+        
+        function resumeGame() {
+            if (gameState === 'paused') {
+                gameState = 'playing';
+                document.getElementById('pauseOverlay').classList.add('hidden');
+            }
+        }
+        
+        function gameOver() {
+            gameState = 'gameover';
+            
+            document.getElementById('hud').classList.add('hidden');
+            document.getElementById('gameOverScreen').classList.remove('hidden');
+            
+            document.getElementById('finalScore').textContent = score;
+            document.getElementById('finalTime').textContent = formatTime(time);
+            document.getElementById('finalSpeed').textContent = Math.floor(maxSpeed);
+        }
+        
+        function restartGame() {
+            startGame(gameMode);
+        }
+        
+        function returnToMenu() {
+            gameState = 'menu';
+            document.getElementById('mainMenu').classList.remove('hidden');
+            document.getElementById('hud').classList.add('hidden');
+            document.getElementById('gameOverScreen').classList.add('hidden');
+            document.getElementById('pauseOverlay').classList.add('hidden');
+        }
+        
+        // 输入处理
+        function onKeyDown(e) {
+            keys[e.code] = true;
+            
+            if (e.code === 'Escape' || e.code === 'KeyP') {
+                if (gameState === 'playing') {
+                    pauseGame();
+                } else if (gameState === 'paused') {
+                    resumeGame();
+                }
+            }
+        }
+        
+        function onKeyUp(e) {
+            keys[e.code] = false;
+        }
+        
+        function setupMobileControls() {
+            const leftBtn = document.getElementById('mobileLeft');
+            const rightBtn = document.getElementById('mobileRight');
+            const jumpBtn = document.getElementById('mobileJump');
+            const slideBtn = document.getElementById('mobileSlide');
+            
+            leftBtn.addEventListener('touchstart', (e) => {
+                e.preventDefault();
+                mobileLeftPressed = true;
+            });
+            leftBtn.addEventListener('touchend', (e) => {
+                e.preventDefault();
+                mobileLeftPressed = false;
+            });
+            
+            rightBtn.addEventListener('touchstart', (e) => {
+                e.preventDefault();
+                mobileRightPressed = true;
+            });
+            rightBtn.addEventListener('touchend', (e) => {
+                e.preventDefault();
+                mobileRightPressed = false;
+            });
+            
+            jumpBtn.addEventListener('touchstart', (e) => {
+                e.preventDefault();
+                mobileJumpPressed = true;
+            });
+            jumpBtn.addEventListener('touchend', (e) => {
+                e.preventDefault();
+                mobileJumpPressed = false;
+            });
+            
+            slideBtn.addEventListener('touchstart', (e) => {
+                e.preventDefault();
+                mobileSlidePressed = true;
+            });
+            slideBtn.addEventListener('touchend', (e) => {
+                e.preventDefault();
+                mobileSlidePressed = false;
+            });
+        }
+        
+        function processInput() {
+            // 左右移动
+            if ((keys['KeyA'] || keys['ArrowLeft'] || mobileLeftPressed) && targetLane > 0) {
+                if (playerLane === targetLane) {
+                    targetLane--;
+                }
+            }
+            if ((keys['KeyD'] || keys['ArrowRight'] || mobileRightPressed) && targetLane < 2) {
+                if (playerLane === targetLane) {
+                    targetLane++;
+                }
+            }
+            
+            // 跳跃
+            if ((keys['Space'] || mobileJumpPressed) && !isJumping && !isSliding) {
+                isJumping = true;
+                jumpVelocity = 0.25;
+            }
+            
+            // 滑铲
+            if ((keys['KeyS'] || mobileSlidePressed) && !isSliding && !isJumping) {
+                isSliding = true;
+                slideTimer = slideDuration;
+                player.scale.y = 0.5;
+                player.position.y = -0.5;
+            }
+        }
+        
+        function updatePlayer(deltaTime) {
+            // 平滑车道切换
+            const targetX = (targetLane - 1) * 4;
+            const currentX = player.position.x;
+            const moveSpeed = 0.5;
+            
+            if (Math.abs(targetX - currentX) > 0.1) {
+                player.position.x += (targetX - currentX) * moveSpeed;
+            } else {
+                player.position.x = targetX;
+                playerLane = targetLane;
+            }
+            
+            // 跳跃物理
+            if (isJumping) {
+                player.position.y += jumpVelocity;
+                jumpVelocity -= 0.012;
+                
+                if (player.position.y <= 0) {
+                    player.position.y = 0;
+                    isJumping = false;
+                    jumpVelocity = 0;
+                }
+            }
+            
+            // 滑铲计时
+            if (isSliding) {
+                slideTimer--;
+                if (slideTimer <= 0) {
+                    isSliding = false;
+                    player.scale.y = 1;
+                    player.position.y = 0;
+                }
+            }
+            
+            // 玩家倾斜动画
+            if (targetLane < playerLane) {
+                player.rotation.z = Math.min(player.rotation.z + 0.02, 0.2);
+            } else if (targetLane > playerLane) {
+                player.rotation.z = Math.max(player.rotation.z - 0.02, -0.2);
+            } else {
+                player.rotation.z *= 0.9;
+            }
+            
+            // 玩家光环旋转
+            if (player.children[3]) {
+                player.children[3].rotation.z += 0.05;
+            }
+        }
+        
+        function updateObstacles() {
+            for (let i = obstacles.length - 1; i >= 0; i--) {
+                const obstacle = obstacles[i];
+                obstacle.position.z += currentSpeed * 2;
+                
+                // 检查碰撞
+                checkCollision(obstacle);
+                
+                // 移除已通过的障碍物并加分
+                if (obstacle.position.z > 10) {
+                    if (!obstacle.userData.passed) {
+                        score += 10;
+                        obstacle.userData.passed = true;
+                    }
+                    scene.remove(obstacle);
+                    obstacles.splice(i, 1);
+                }
+                
+                // 障碍物旋转动画
+                obstacle.rotation.y += 0.01;
+            }
+        }
+        
+        function checkCollision(obstacle) {
+            const playerX = player.position.x;
+            const playerY = player.position.y;
+            const obstacleX = obstacle.position.x;
+            const obstacleZ = obstacle.position.z;
+            
+            // 简单的AABB碰撞检测
+            const playerHalfWidth = 0.5;
+            const playerHalfHeight = isSliding ? 0.5 : 1.5;
+            const playerHalfDepth = 0.5;
+            
+            const obstacleHalfWidth = obstacle.userData.width / 2;
+            const obstacleHalfHeight = obstacle.userData.height / 2;
+            const obstacleHalfDepth = 1.5;
+            
+            // Z轴检测（是否在玩家前方附近）
+            if (obstacleZ > -3 && obstacleZ < 3) {
+                // X轴检测
+                const xOverlap = Math.abs(playerX - obstacleX) < (playerHalfWidth + obstacleHalfWidth);
+                
+                if (xOverlap) {
+                    // Y轴检测
+                    let yOverlap = false;
+                    
+                    const obstacleType = obstacle.userData.type;
+                    
+                    if (obstacleType === 'tall') {
+                        // 高障碍物 - 只有滑铲才能通过
+                        if (!isSliding) {
+                            yOverlap = true;
+                        }
+                    } else if (obstacleType === 'low') {
+                        // 低障碍物 - 跳跃才能通过
+                        if (playerY < 1) {
+                            yOverlap = true;
+                        }
+                    } else {
+                        // 普通障碍物 - 需要跳跃或换道
+                        if (playerY < 1.5) {
+                            yOverlap = true;
+                        }
+                    }
+                    
+                    if (yOverlap) {
+                        gameOver();
+                    }
+                }
+            }
+        }
+        
+        function spawnObstacles() {
+            obstacleSpawnTimer++;
+            
+            let spawnInterval;
+            switch(gameMode) {
+                case 'classic':
+                    spawnInterval = Math.max(40, 80 - Math.floor(trackPosition / 100));
+                    break;
+                case 'timer':
+                    spawnInterval = 50;
+                    break;
+                case 'endless':
+                    spawnInterval = Math.max(30, 100 - Math.floor(trackPosition / 200));
+                    break;
+                case 'challenge':
+                    spawnInterval = Math.max(25, 60 - Math.floor(trackPosition / 300));
+                    break;
+            }
+            
+            if (obstacleSpawnTimer >= spawnInterval) {
+                obstacleSpawnTimer = 0;
+                createObstacle();
+                
+                // 挑战模式可能生成多个障碍物
+                if (gameMode === 'challenge' && Math.random() > 0.5) {
+                    setTimeout(() => createObstacle(), 100);
+                }
+            }
+        }
+        
+        function updateTrack() {
+            trackPosition += currentSpeed * 2;
+            
+            // 移动赛道
+            track.children.forEach((segment, index) => {
+                segment.position.z += currentSpeed * 2;
+                
+                // 循环赛道段
+                if (segment.position.z > 20) {
+                    // 找到最靠后的赛道段位置
+                    let minZ = Infinity;
+                    track.children.forEach(s => {
+                        if (s.position.z < minZ) minZ = s.position.z;
+                    });
+                    
+                    segment.position.z = minZ - 20;
+                    
+                    // 更新颜色
+                    const colorIndex = Math.floor(Math.abs(segment.position.z) / 20) % rainbowColors.length;
+                    if (segment.children[0] && segment.children[0].material) {
+                        segment.children[0].material.color.setHex(rainbowColors[colorIndex]);
+                        segment.children[0].material.emissive.setHex(rainbowColors[colorIndex]);
+                    }
+                }
+            });
+            
+            // 相机跟随
+            camera.position.z = 12 + Math.sin(trackPosition * 0.001) * 0.5;
+            camera.position.x = player.position.x * 0.3;
+            camera.lookAt(player.position.x, 2, player.position.z - 20);
+        }
+        
+        function updateParticles() {
+            const positions = particleSystem.geometry.attributes.position.array;
+            const speedMultiplier = currentSpeed * 10;
+            
+            for (let i = 0; i < positions.length; i += 3) {
+                positions[i + 2] += speedMultiplier;
+                
+                if (positions[i + 2] > 20) {
+                    positions[i] = (Math.random() - 0.5) * 20;
+                    positions[i + 1] = Math.random() * 10;
+                    positions[i + 2] = -100 - Math.random() * 50;
+                }
+            }
+            
+            particleSystem.geometry.attributes.position.needsUpdate = true;
+        }
+        
+        function updateGameStats(deltaTime) {
+            // 更新时间
+            if (gameMode === 'timer') {
+                time -= deltaTime / 1000;
+                if (time <= 0) {
+                    gameOver();
+                    return;
+                }
+            } else {
+                time += deltaTime / 1000;
+            }
+            
+            // 更新速度
+            speed = currentSpeed * 1000;
+            if (speed > maxSpeed) maxSpeed = speed;
+            
+            // 逐渐加速
+            if (gameMode !== 'timer') {
+                currentSpeed = baseSpeed + (trackPosition * 0.00001);
+                currentSpeed = Math.min(currentSpeed, baseSpeed * 2.5);
+            }
+            
+            // 基础加分
+            if (Math.floor(trackPosition) % 10 === 0) {
+                score += 1;
+            }
+            
+            updateHUD();
+        }
+        
+        function updateHUD() {
+            document.getElementById('scoreValue').textContent = score;
+            document.getElementById('timeValue').textContent = formatTime(time);
+            document.getElementById('speedValue').textContent = Math.floor(speed);
+        }
+        
+        function formatTime(seconds) {
+            if (gameMode === 'timer') {
+                const mins = Math.floor(seconds / 60);
+                const secs = Math.floor(seconds % 60);
+                return `${mins}:${secs.toString().padStart(2, '0')}`;
+            } else {
+                const mins = Math.floor(seconds / 60);
+                const secs = Math.floor(seconds % 60);
+                return `${mins}:${secs.toString().padStart(2, '0')}`;
+            }
+        }
+        
+        function onWindowResize() {
+            camera.aspect = window.innerWidth / window.innerHeight;
+            camera.updateProjectionMatrix();
+            renderer.setSize(window.innerWidth, window.innerHeight);
+        }
+        
+        // 主循环
+        function animate(currentTime) {
+            requestAnimationFrame(animate);
+            
+            const deltaTime = currentTime - lastTime;
+            lastTime = currentTime;
+            
+            if (gameState === 'playing') {
+                processInput();
+                updatePlayer(deltaTime);
+                updateObstacles();
+                spawnObstacles();
+                updateTrack();
+                updateParticles();
+                updateGameStats(deltaTime);
+                
+                // 经典模式完成检测
+                if (gameMode === 'classic' && trackPosition >= trackLength) {
+                    gameOver();
+                }
+            }
+            
+            renderer.render(scene, camera);
+        }
+        
+        // 初始化游戏
+        init();
+    </script>
+</body>
+</html>
